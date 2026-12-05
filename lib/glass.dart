@@ -2,11 +2,22 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class GlassShader {
   static ui.FragmentProgram? program;
 
+  static ui.FragmentProgram? refraction;
+
   static Future<void> load() async {
+    try {
+      if (ui.ImageFilter.isShaderFilterSupported) {
+        refraction =
+            await ui.FragmentProgram.fromAsset('shaders/refraction.frag');
+      }
+    } catch (e) {
+      debugPrint('Refraction unavailable: $e');
+    }
     try {
       program = await ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag');
     } catch (e) {
@@ -132,19 +143,30 @@ class _GlassState extends State<Glass> {
   Widget build(BuildContext context) {
     final dark = isDark(context);
     final r = BorderRadius.circular(widget.radius);
+    final refracts = GlassShader.refraction != null;
+    final body = CustomPaint(
+      foregroundPainter: _RimPainter(widget.radius, _down),
+      child: ColoredBox(
+        color: widget.color ??
+            Colors.white.withValues(
+                alpha: dark ? .07 : (refracts ? .30 : .42)),
+        child: Padding(padding: widget.padding, child: widget.child),
+      ),
+    );
     Widget glass = ClipRRect(
       borderRadius: r,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: CustomPaint(
-          foregroundPainter: _RimPainter(widget.radius, _down),
-          child: ColoredBox(
-            color: widget.color ??
-                Colors.white.withValues(alpha: dark ? .08 : .42),
-            child: Padding(padding: widget.padding, child: widget.child),
-          ),
-        ),
-      ),
+      child: refracts
+          ? _Refraction(
+              radius: widget.radius,
+              pixelRatio: MediaQuery.devicePixelRatioOf(context),
+              scroll: Scrollable.maybeOf(context)?.position,
+              route: ModalRoute.of(context)?.animation,
+              child: body,
+            )
+          : BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: body,
+            ),
     );
     if (widget.onTap != null || widget.onLongPress != null) {
       glass = Semantics(
@@ -167,6 +189,80 @@ class _GlassState extends State<Glass> {
       );
     }
     return glass;
+  }
+}
+
+/// Backdrop filter that tells the shader where the glass sits on screen.
+class _Refraction extends SingleChildRenderObjectWidget {
+  const _Refraction({
+    required this.radius,
+    required this.pixelRatio,
+    required this.scroll,
+    required this.route,
+    required super.child,
+  });
+  final double radius;
+  final double pixelRatio;
+  final Listenable? scroll;
+  final Listenable? route;
+
+  @override
+  _RenderRefraction createRenderObject(BuildContext context) =>
+      _RenderRefraction()
+        ..update(radius, pixelRatio, scroll, route);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderRefraction object) =>
+      object.update(radius, pixelRatio, scroll, route);
+}
+
+class _RenderRefraction extends RenderProxyBox {
+  final ui.FragmentShader _shader = GlassShader.refraction!.fragmentShader();
+  double _radius = 0;
+  double _ratio = 1;
+  Listenable? _moves;
+
+  void update(double radius, double ratio, Listenable? a, Listenable? b) {
+    _radius = radius;
+    _ratio = ratio;
+    _moves?.removeListener(markNeedsPaint);
+    _moves = Listenable.merge([a, b]);
+    if (attached) _moves!.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _moves?.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _moves?.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final a = localToGlobal(Offset.zero) * _ratio;
+    final b = localToGlobal(size.bottomRight(Offset.zero)) * _ratio;
+    _shader
+      ..setFloat(2, a.dx)
+      ..setFloat(3, a.dy)
+      ..setFloat(4, b.dx - a.dx)
+      ..setFloat(5, b.dy - a.dy)
+      ..setFloat(6, _radius * _ratio);
+    layer = BackdropFilterLayer(
+      filter: ui.ImageFilter.compose(
+        outer: ui.ImageFilter.shader(_shader),
+        inner: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+      ),
+    );
+    context.pushLayer(layer!, super.paint, offset);
   }
 }
 

@@ -22,6 +22,7 @@ flutter:
   uses-material-design: true
   shaders:
     - shaders/liquid_glass.frag
+    - shaders/refraction.frag
   fonts:
     - family: ReadexPro
       fonts:
