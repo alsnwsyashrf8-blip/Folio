@@ -21,6 +21,7 @@ jobs:
           channel: stable
       - name: Download Readex Pro font
         run: |
+          mkdir -p assets/fonts
           curl -fL -o assets/fonts/ReadexPro.ttf \
             "https://github.com/google/fonts/raw/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf"
       - name: Create Android project
