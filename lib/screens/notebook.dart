@@ -167,6 +167,7 @@ class _NotebookScreenState extends State<NotebookScreen>
               ),
             ),
             Text('${i + 1} / ${p.pages.length}',
+                textDirection: TextDirection.ltr,
                 style: paperStyle.copyWith(fontSize: 13)),
           ],
         ),

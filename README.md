@@ -1,29 +1,15 @@
 # Folio
 
-كراس لكل شخص تعرفه.
+كراس لكل شخص تعرفه. تم تطويره بواسطة أشرف السنوسي.
 
-## استخراج ملف APK عبر GitHub (من الهاتف أو الحاسوب)
+## التنزيل
 
-1. أنشئ مستودعا جديدا في GitHub.
-2. ارفع محتويات هذا المجلد كلها، بما فيها المجلد المخفي `.github`.
-3. افتح تبويب Actions، واختر Build APK. يبدأ تلقائيا عند الرفع.
-4. عند انتهائه بنجاح، نزل `Folio-apk` من أسفل صفحة التشغيل.
+نزل `Folio.apk` من صفحة [Releases](https://github.com/alsnwsyashrf8-blip/Folio/releases/latest).
 
-إن فشل البناء، انسخ رسالة الخطأ وأرسلها.
+## البناء
 
-## البناء على حاسوبك
-
-1. نزل خط Readex Pro من Google Fonts وضعه باسم `assets/fonts/ReadexPro.ttf`.
-2. نفذ:
-
-```
-flutter create --platforms=android --org com.alsanusi --project-name folio .
-flutter pub get
-flutter build apk --release
-```
-
-3. احذف مجلد `test` الذي ينشئه الأمر الأول، وانسخ محتويات `android_res` إلى `android/app/src/main/res` ليظهر الشعار.
+كل رفع إلى `main` يشغل GitHub Actions: يبني الملف، وينشره في Releases، ثم يجربه على محاكي ويحفظ لقطات الشاشة في فرع `screenshots`.
 
 ## تنبيه
 
-ملف APK الناتج من GitHub موقع بمفتاح تجريبي يتغير كل مرة. لتثبيت نسخة أحدث فوق القديمة دون فقد البيانات يلزم مفتاح توقيع ثابت.
+الملف موقع بمفتاح تجريبي يتغير مع كل بناء، فتثبيت نسخة أحدث يتطلب حذف القديمة، وحذفها يمحو بياناتها.
