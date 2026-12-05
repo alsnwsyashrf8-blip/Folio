@@ -30,6 +30,8 @@ jobs:
           rm -rf test
           cp -r android_res/. android/app/src/main/res/
           sed -i 's/android:label="folio"/android:label="Folio"/' android/app/src/main/AndroidManifest.xml
+          # Android lint crashes inside a plugin; it is not needed for the APK.
+          printf '\nsubprojects {\n    tasks.configureEach {\n        if (name.startsWith("lintVital")) enabled = false\n    }\n}\n' >> android/build.gradle.kts
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter build apk --release
