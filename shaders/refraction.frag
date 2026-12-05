@@ -17,9 +17,6 @@ float box(vec2 p, vec2 b, float r) {
 
 vec4 backdrop(vec2 pos) {
   vec2 uv = clamp(pos / uSize, 0.0, 1.0);
-#ifdef IMPELLER_TARGET_OPENGLES
-  uv.y = 1.0 - uv.y;
-#endif
   return texture(uTexture, uv);
 }
 

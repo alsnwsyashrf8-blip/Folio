@@ -35,7 +35,7 @@ void main() {
   float bevel = smoothstep(-18.0, 0.0, d);
   float spec = rim * (pow(max(facing, 0.0), 3.0) + 0.55 * pow(max(-facing, 0.0), 3.0));
   float glow = bevel * bevel * (0.10 + 0.14 * abs(facing));
-  float sheen = 0.07 * smoothstep(0.75, 0.0, pos.y / uSize.y);
+  float sheen = 0.07 * (1.0 - smoothstep(0.0, 0.75, pos.y / uSize.y));
 
   vec3 tint = mix(vec3(0.55, 0.85, 1.0), vec3(1.0, 0.72, 0.58), pos.x / uSize.x);
   float a = clamp((spec * 0.95 + glow + sheen + rim * 0.12) * uStrength, 0.0, 1.0);

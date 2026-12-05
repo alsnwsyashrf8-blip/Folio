@@ -27,8 +27,14 @@ adb shell input text Sam; tap "Save"; shot 03-person
 tap "Notebook"; shot 04-notebook
 tap "Edit"; adb shell input text "Hello%sFolio"; shot 05-editor
 tap "Save"; tap "New page"; shot 06-page-two
+tap "Previous"; shot 06b-page-one-saved
 adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; shot 07-home-list
 tap "Settings"; shot 08-settings
 tap "About Folio"; shot 09-about
+adb shell input keyevent BACK; sleep 2
+tap "Dark"; shot 10-settings-dark
+tap "العربية"; shot 11-settings-arabic
+adb shell input keyevent BACK; shot 12-home-arabic-dark
+tap "Sam"; tap "الكراس"; shot 13-notebook-arabic
 adb logcat -d | grep -E "flutter|AndroidRuntime|FATAL|Impeller" > shots/log.txt
 exit 0
