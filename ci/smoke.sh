@@ -19,6 +19,9 @@ PY
   if [ -n "$xy" ]; then adb shell input tap $xy; else echo "NOT FOUND: $1"; fi
   sleep 2
 }
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+sleep 20
 adb logcat -c
 adb shell am start -W -n com.alsanusi.folio/.MainActivity
 sleep 12; shot 01-home
