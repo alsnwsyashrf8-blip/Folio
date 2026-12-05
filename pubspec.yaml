@@ -1,0 +1,28 @@
+name: folio
+description: Folio - notebooks about the people you know.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  path_provider: ^2.1.4
+  file_selector: ^1.0.3
+  image_picker: ^1.1.2
+  open_filex: ^4.7.0
+  pdf: ^3.11.1
+  printing: ^5.13.3
+
+flutter:
+  uses-material-design: true
+  shaders:
+    - shaders/liquid_glass.frag
+  fonts:
+    - family: ReadexPro
+      fonts:
+        - asset: assets/fonts/ReadexPro.ttf
